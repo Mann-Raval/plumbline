@@ -1,0 +1,16 @@
+Backend Developer Intern
+We are looking for an intern to help build and maintain the APIs behind our product.
+
+You will:
+- Build REST APIs with Node.js and Express
+- Design database schemas and write queries in MongoDB or PostgreSQL
+- Add authentication, validation and automated tests
+- Work with the team on code reviews and documentation
+
+You should have:
+- Good knowledge of JavaScript and Node.js
+- Experience with at least one database
+- Understanding of REST, HTTP and authentication (JWT)
+- Familiarity with Git
+
+Nice to have: Redis, Docker, deploying a project online.

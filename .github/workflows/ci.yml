@@ -29,6 +29,7 @@ jobs:
           cache-dependency-path: Backend/package-lock.json
       - run: npm ci
       - run: npm test
+      - run: npm run eval:mock   # checks the evaluation script itself (fake AI, no key needed)
 
   frontend:
     runs-on: ubuntu-latest

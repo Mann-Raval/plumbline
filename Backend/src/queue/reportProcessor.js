@@ -1,19 +1,25 @@
 const interviewReportModel = require("../models/interviewReport.model")
 const aiService = require("../services/ai.service")
-const { classifyAIError, isRetryableAIError } = require("../services/aiErrors")
-const { withRetry } = require("../utils/retry")
+const { classifyAIError } = require("../services/aiErrors")
+const { generateReportWithRetry } = require("../services/generateReportWithRetry")
+const { estimateCostUsd } = require("../utils/usage")
 const { getEnv } = require("../config/env")
 const logger = require("../config/logger")
+
+function costOf(usage) {
+    const { AI_PRICE_INPUT_PER_M, AI_PRICE_OUTPUT_PER_M } = getEnv()
+    return estimateCostUsd(usage, { inputPerM: AI_PRICE_INPUT_PER_M, outputPerM: AI_PRICE_OUTPUT_PER_M })
+}
 
 /*
  * Does the actual work for one queued report. It is the same code whether the job comes
  * from BullMQ (Redis) or from the in-process fallback queue.
  * Result: the report ends as "completed" or "failed". It never throws for AI problems.
+ * Tokens (and cost, when prices are set) are saved either way: failed tries are paid for too.
  */
 async function processReport(reportId, deps = {}) {
     const Model = deps.Model || interviewReportModel
     const ai = deps.ai || aiService
-    const retryOptions = deps.retryOptions || {}
     const log = logger.child({ reportId: String(reportId) })
 
     // claim the report; null means it was deleted or somebody else already handled it
@@ -29,29 +35,26 @@ async function processReport(reportId, deps = {}) {
 
     const startedAt = Date.now()
     try {
-        const { value, attempts } = await withRetry(
-            () => ai.generateInterviewReport({
-                resume: report.resume,
-                selfDescription: report.selfDescription,
-                jobDescription: report.jobDescription,
-            }),
+        const { data, model, usage, attempts } = await generateReportWithRetry(
+            ai,
+            { resume: report.resume, selfDescription: report.selfDescription, jobDescription: report.jobDescription },
             {
-                attempts: getEnv().AI_MAX_ATTEMPTS,
-                baseMs: getEnv().AI_RETRY_BASE_MS,
-                isRetryable: isRetryableAIError,
+                retryOptions: deps.retryOptions,
                 onRetry: (err, attempt, wait) =>
                     log.warn({ attempt, waitMs: wait, code: classifyAIError(err).code }, "AI call failed, retrying"),
-                ...retryOptions,
             }
         )
 
+        const costUsd = costOf(usage)
         await Model.updateOne(
             { _id: reportId },
             {
                 $set: {
-                    ...value.data,
+                    ...data,
                     status: "completed",
-                    model: value.model,
+                    model,
+                    usage,
+                    ...(costUsd !== undefined && { costUsd }),
                     attempts,
                     durationMs: Date.now() - startedAt,
                     completedAt: new Date(),
@@ -59,11 +62,12 @@ async function processReport(reportId, deps = {}) {
                 $unset: { error: "" },
             }
         )
-        log.info({ attempts, durationMs: Date.now() - startedAt }, "report completed")
+        log.info({ attempts, durationMs: Date.now() - startedAt, tokens: usage.totalTokens }, "report completed")
         return { status: "completed", attempts }
     } catch (err) {
         const info = classifyAIError(err)
         log[info.code === "AI_CONFIG" ? "error" : "warn"]({ code: info.code, attempts: err.attempts, err: err.message }, "report failed")
+        const costUsd = costOf(err.usage)
         await Model.updateOne(
             { _id: reportId },
             {
@@ -71,6 +75,8 @@ async function processReport(reportId, deps = {}) {
                     status: "failed",
                     error: { code: info.code, message: info.message },
                     attempts: err.attempts,
+                    usage: err.usage,
+                    ...(costUsd !== undefined && { costUsd }),
                     durationMs: Date.now() - startedAt,
                 },
             }

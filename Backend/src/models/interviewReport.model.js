@@ -109,6 +109,12 @@ const interviewReportSchema = new mongoose.Schema({
         type: String
     },
     model: String,
+    usage: {
+        inputTokens: Number,
+        outputTokens: Number,
+        totalTokens: Number
+    },
+    costUsd: Number,
     attempts: Number,
     durationMs: Number,
     startedAt: Date,

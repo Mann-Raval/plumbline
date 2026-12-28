@@ -1,0 +1,16 @@
+Machine Learning Intern
+Work with our data science team on models that improve our recommendations.
+
+You will:
+- Prepare and analyse datasets with Python, Pandas and NumPy
+- Train and evaluate models using scikit-learn and PyTorch
+- Run experiments, track results and present findings
+- Help deploy a model behind an internal API
+
+You should have:
+- Solid Python and statistics foundations
+- Experience training models on real datasets
+- Understanding of overfitting, validation and metrics
+- Clear written communication
+
+Nice to have: NLP or computer vision projects, Kaggle experience, SQL.

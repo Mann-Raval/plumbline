@@ -1,0 +1,24 @@
+Kabir Shah
+B.Tech Computer Science (AI/ML), 3rd year | kabir.shah@example.com | kaggle.com/kabirshah
+
+SKILLS
+Python, NumPy, Pandas, scikit-learn, PyTorch, TensorFlow, OpenCV, NLP basics, Jupyter, SQL, Git, statistics
+
+PROJECTS
+Plant Disease Classifier (PyTorch, transfer learning)
+- Fine-tuned a ResNet on 38 classes of leaf images and reached 94% test accuracy.
+- Used augmentation and early stopping; compared three architectures in a written report.
+
+Customer Churn Prediction (scikit-learn)
+- Cleaned a 50,000 row dataset, engineered features, and compared logistic regression, random forest and gradient boosting.
+- Explained model decisions with SHAP values.
+
+EXPERIENCE
+Data Science Intern, analytics firm (2 months)
+- Built a forecasting notebook for weekly sales and presented the findings to the team.
+
+ACHIEVEMENTS
+Kaggle Expert tier, top 10% in two beginner competitions.
+
+EDUCATION
+B.Tech Computer Science (AI/ML), CGPA 8.7

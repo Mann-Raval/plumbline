@@ -1,0 +1,21 @@
+Neha Iyer
+B.Tech Computer Science, final year | neha.iyer@example.com | github.com/neha-iyer
+
+SKILLS
+JavaScript, React, Node.js, Express, MongoDB, MySQL, Docker (basics), GitHub Actions, REST APIs, JWT, Git
+
+PROJECTS
+Student Marketplace (MERN)
+- Full-stack app with listings, chat and image upload; 200 test users at a college event.
+- Set up Docker Compose for local development and a CI pipeline that runs tests on every push.
+
+Habit Tracker (React, Node.js, MySQL)
+- Streaks, reminders and weekly charts. Built the API, the database schema and the interface.
+
+EXPERIENCE
+Web Development Intern, e-commerce start-up (3 months)
+- Built an admin page for managing products and orders using React and Express.
+- Fixed 25 bugs and added unit tests for the order total calculation.
+
+EDUCATION
+B.Tech Computer Science, CGPA 8.2

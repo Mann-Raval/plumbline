@@ -1,0 +1,16 @@
+Frontend Developer Intern
+Join our product team to build fast, accessible interfaces used by thousands of people.
+
+You will:
+- Build pages and components with React and TypeScript
+- Turn Figma designs into responsive layouts with Tailwind CSS
+- Improve performance and accessibility
+- Write component tests and collaborate with designers
+
+You should have:
+- Strong HTML, CSS and JavaScript
+- Experience with React and a state management library
+- An eye for design detail and an interest in accessibility
+- Familiarity with Git
+
+Nice to have: TypeScript, testing with Jest or Testing Library, Next.js.

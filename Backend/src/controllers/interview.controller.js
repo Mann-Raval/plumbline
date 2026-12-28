@@ -3,7 +3,7 @@ const interviewReportModel = require("../models/interviewReport.model")
 const aiService = require("../services/ai.service")
 const pdfService = require("../services/pdf.service")
 const { enqueueReport } = require("../queue/reportQueue")
-const { assertWithinDailyQuota } = require("../services/quota.service")
+const { assertWithinDailyQuota, assertWithinGlobalQuota } = require("../services/quota.service")
 const { generateReportSchema, MIN_RESUME_CHARS, MAX_RESUME_CHARS } = require("../validators/interview.validator")
 const { looksLikePdf, extractPdfText } = require("../utils/pdf")
 const { computeInputHash } = require("../utils/hash")
@@ -77,6 +77,7 @@ async function generateInterViewReportController(req, res) {
     }
 
     await assertWithinDailyQuota(req.user.id)
+    await assertWithinGlobalQuota()
 
     const report = await interviewReportModel.create({
         user: req.user.id,
@@ -125,6 +126,7 @@ async function retryReportController(req, res) {
         throw new AppError(409, "Only failed reports can be retried.", "NOT_FAILED")
     }
     await assertWithinDailyQuota(req.user.id)
+    await assertWithinGlobalQuota()
 
     await interviewReportModel.updateOne({ _id: report._id }, { $set: { status: "queued" }, $unset: { error: "" } })
     await queueOrFail(report)

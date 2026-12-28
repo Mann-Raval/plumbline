@@ -1,0 +1,23 @@
+Rohan Mehta
+B.Tech Computer Science, 3rd year | rohan.mehta@example.com | github.com/rohan-m
+
+SKILLS
+Node.js, Express, MongoDB, PostgreSQL, REST APIs, JWT authentication, Redis (basics), Git, Postman, Linux
+
+PROJECTS
+Library Management API (Node.js, Express, MongoDB)
+- Built REST endpoints for books, members and loans with role-based access for librarians and students.
+- Added JWT login, input validation and pagination; wrote 40 Jest tests with Supertest.
+- Deployed on Render with MongoDB Atlas.
+
+Order Tracker Service (Node.js, PostgreSQL)
+- Designed a relational schema for customers, orders and shipments with indexes for common queries.
+- Added a background job that emails status updates using a simple queue.
+
+EXPERIENCE
+Backend Intern, small logistics start-up (2 months)
+- Fixed slow API endpoints by adding database indexes and caching a frequently used lookup.
+- Wrote documentation for 12 internal endpoints.
+
+EDUCATION
+B.Tech Computer Science, CGPA 8.4

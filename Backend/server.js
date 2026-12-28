@@ -19,6 +19,9 @@ const { closeShared } = require("./src/config/redis")
 const { closeBrowser } = require("./src/services/pdf.service")
 
 async function main() {
+    if (env.NODE_ENV === "production" && !env.REDIS_URL) {
+        logger.warn("production without REDIS_URL: jobs and rate limits are kept in memory and are lost on restart")
+    }
     await connectDB()
 
     // by default the API also runs the worker; in production run `npm run worker` separately

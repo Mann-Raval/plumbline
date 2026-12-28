@@ -23,4 +23,17 @@ async function assertWithinDailyQuota(userId) {
     return { limit, used }
 }
 
-module.exports = { assertWithinDailyQuota }
+/*
+ * A cap on all users together. Anyone can sign up, so without this a crowd of new accounts
+ * could use up the AI allowance (and the bill) however small each person's own limit is.
+ */
+async function assertWithinGlobalQuota() {
+    const limit = getEnv().GLOBAL_DAILY_REPORT_LIMIT
+    const since = new Date(Date.now() - DAY_MS)
+    const used = await interviewReportModel.countDocuments({ createdAt: { $gte: since }, status: { $ne: "failed" } })
+    if (used >= limit) {
+        throw new AppError(503, "Interview Prep AI has reached its daily capacity. Please try again tomorrow.", "GLOBAL_LIMIT")
+    }
+}
+
+module.exports = { assertWithinDailyQuota, assertWithinGlobalQuota }

@@ -180,6 +180,21 @@ describe("duplicate inputs and quotas", () => {
         expect(c.status).toBe(202)
     })
 
+    test("a global daily cap protects the AI bill when many accounts are created", async () => {
+        // the test setup allows 5 reports per day for everyone together
+        const users = [newUserId(), newUserId(), newUserId()].map(cookieFor)
+        for (const [i, who] of [users[0], users[0], users[1], users[1], users[2]].entries()) {
+            const ok = await submit(app, who, { jd: `${JD} variant ${i}` })
+            expect(ok.status).toBe(202)
+        }
+
+        const sixth = await submit(app, cookieFor(newUserId()), { jd: `${JD} variant six` })
+
+        expect(sixth.status).toBe(503)
+        expect(sixth.body.code).toBe("GLOBAL_LIMIT")
+        expect(sixth.body.message).toMatch(/daily capacity/)
+    })
+
     test("a burst of requests hits the per-minute limiter", async () => {
         const statuses = []
         for (let i = 0; i < 4; i++) statuses.push((await submit(app, cookie)).status)

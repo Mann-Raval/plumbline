@@ -1,0 +1,16 @@
+DevOps / Cloud Intern
+Help us keep our services fast, secure and easy to release.
+
+You will:
+- Build and improve CI/CD pipelines with GitHub Actions
+- Containerise services with Docker and deploy them on Kubernetes
+- Manage infrastructure on AWS using Terraform
+- Set up monitoring, logging and alerts
+
+You should have:
+- Comfort with the Linux command line and shell scripting
+- Experience with Docker and CI pipelines
+- Basic knowledge of cloud services (AWS, GCP or Azure)
+- Interest in reliability and automation
+
+Nice to have: Kubernetes, Terraform, Prometheus and Grafana.

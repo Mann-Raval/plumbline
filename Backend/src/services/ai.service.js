@@ -64,6 +64,13 @@ function buildInputBlocks({ resume, selfDescription, jobDescription }) {
     ].join("\n\n")
 }
 
+function readUsage(response) {
+    const u = response?.usageMetadata || {}
+    const inputTokens = u.promptTokenCount || 0
+    const outputTokens = (u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0)
+    return { inputTokens, outputTokens, totalTokens: u.totalTokenCount || inputTokens + outputTokens }
+}
+
 async function generateJson(prompt, schema) {
     const { GEMINI_MODEL, AI_TIMEOUT_MS } = getEnv()
     const response = await getClient().models.generateContent({
@@ -76,10 +83,16 @@ async function generateJson(prompt, schema) {
             abortSignal: AbortSignal.timeout(AI_TIMEOUT_MS),
         },
     })
-    return { data: schema.parse(JSON.parse(response.text)), model: GEMINI_MODEL }
+    const usage = readUsage(response)
+    try {
+        return { data: schema.parse(JSON.parse(response.text)), model: GEMINI_MODEL, usage }
+    } catch (err) {
+        err.usage = usage // an unusable answer still cost tokens
+        throw err
+    }
 }
 
-/** Returns { data, model }. Throws raw client / Zod errors; the caller decides about retries. */
+/** Returns { data, model, usage }. Throws raw client / Zod errors; the caller decides about retries. */
 async function generateInterviewReport(input) {
     const prompt = `${buildInputBlocks(input)}
 
@@ -108,4 +121,4 @@ Return a JSON object with a single field "html" containing the full HTML documen
     return data.html
 }
 
-module.exports = { generateInterviewReport, generateResumeHtml, interviewReportSchema, buildInputBlocks }
+module.exports = { generateInterviewReport, generateResumeHtml, interviewReportSchema, buildInputBlocks, readUsage }

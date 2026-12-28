@@ -1,0 +1,22 @@
+Ananya Rao
+B.Tech Information Technology, 3rd year | ananya.rao@example.com | github.com/ananya-rao
+
+SKILLS
+HTML, CSS, JavaScript, TypeScript, React, Tailwind CSS, Redux Toolkit, Vite, Figma, accessibility basics, Jest, React Testing Library
+
+PROJECTS
+Budget Planner (React, TypeScript, Tailwind)
+- Built a responsive dashboard with charts, filters and a dark mode; scored 96 on Lighthouse performance.
+- Wrote component tests and made all forms keyboard accessible.
+
+Recipe Finder (React, REST API)
+- Search with debounced input, infinite scroll and saved favourites stored in local storage.
+- Designed the interface in Figma before building it.
+
+EXPERIENCE
+Frontend Intern, design agency (3 months)
+- Converted Figma designs to reusable React components used on 4 client websites.
+- Reduced bundle size by 30% using code splitting and image optimisation.
+
+EDUCATION
+B.Tech Information Technology, CGPA 8.9

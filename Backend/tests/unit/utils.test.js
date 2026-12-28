@@ -137,6 +137,32 @@ describe("generateReportSchema", () => {
     })
 })
 
+describe("loadEnv in production", () => {
+    const prod = {
+        NODE_ENV: "production", MONGO_URI: "mongodb://x", GOOGLE_GENAI_API_KEY: "k",
+        JWT_SECRET: "a".repeat(40), CLIENT_ORIGIN: "https://interview.example.com",
+    }
+
+    test("accepts a proper production configuration", () => {
+        expect(() => loadEnv(prod)).not.toThrow()
+    })
+
+    test("refuses a short or example JWT secret", () => {
+        expect(() => loadEnv({ ...prod, JWT_SECRET: "a".repeat(20) })).toThrow(/at least 32/)
+        expect(() => loadEnv({ ...prod, JWT_SECRET: "change-me-to-a-long-random-string-123456" })).toThrow(/example value/)
+    })
+
+    test("refuses plain http origins except for localhost", () => {
+        expect(() => loadEnv({ ...prod, CLIENT_ORIGIN: "http://interview.example.com" })).toThrow(/https:\/\//)
+        expect(() => loadEnv({ ...prod, CLIENT_ORIGIN: "https://a.com,http://b.com" })).toThrow(/b\.com/)
+        expect(() => loadEnv({ ...prod, CLIENT_ORIGIN: "http://localhost:8080" })).not.toThrow()
+    })
+
+    test("development is not affected by these rules", () => {
+        expect(() => loadEnv({ ...prod, NODE_ENV: "development", JWT_SECRET: "a".repeat(16), CLIENT_ORIGIN: "http://example.com" })).not.toThrow()
+    })
+})
+
 describe("loadEnv", () => {
     const good = { MONGO_URI: "mongodb://x", JWT_SECRET: "s".repeat(16), GOOGLE_GENAI_API_KEY: "k" }
 

@@ -59,19 +59,63 @@ cd frontend && npm install && npm run dev                              # http://
 Redis is optional in development: without `REDIS_URL` the app uses an in-process queue and in-memory limits.
 Set `REDIS_URL` to try the real queue.
 
+## Deploy
+
+Everything runs on one server behind Caddy (automatic HTTPS), with MongoDB and Redis on a private network and
+nothing but ports 80 and 443 open. Step-by-step guide: [`docs/DEPLOY.md`](docs/DEPLOY.md).
+
+```bash
+cp .env.production.example .env     # fill in the secrets
+docker compose -f docker-compose.prod.yml up -d --build
+```
+
+Included: nightly backup and restore scripts, a one-command update, log rotation, health checks, and a
+startup check that refuses unsafe production settings (short secrets, plain-http origins). A global daily cap
+(`GLOBAL_DAILY_REPORT_LIMIT`) limits what anyone can spend, however many accounts they create.
+
+**Live demo:** _add your link here_
+
 ## Tests
 
 ```bash
 cd Backend
-npm test                                                    # unit + API tests, no database needed
+npm test                                                    # unit + API tests, no database needed (137 tests)
 TEST_REDIS_URL=redis://127.0.0.1:6379/15 npm test           # also runs the real-Redis queue tests
 ```
 
-- **Unit:** hashing, retry/backoff, AI error classification, validation, PDF reading, environment checks, the report processor.
+- **Unit:** hashing, retry/backoff, AI error classification, validation, PDF reading, environment checks, the report processor, token and cost tracking, statistics, the evaluation harness.
 - **API:** full flows with an in-memory database and a mocked AI: queueing, dedupe, quotas, burst limits, failures and retry, ownership checks, auth, security headers, CORS.
 - **Integration (real Redis):** jobs run by BullMQ, retries inside a job, two workers sharing one queue with every job run exactly once, rate-limit counters shared between two app instances.
 
 CI (GitHub Actions) runs all of it with a Redis service, and builds the frontend.
+
+## Measuring quality and cost
+
+Every report records the tokens it used (failed tries included) and, if you set the model's prices in
+`.env`, its cost. Two commands turn that into numbers:
+
+```bash
+cd Backend
+npm run eval        # runs 20 sample resume/job pairs x 3 repeats against the real model
+npm run stats       # summarises the reports saved in MongoDB (last 30 days; --days 7, --json)
+```
+
+`npm run eval` uses the same retry and token-counting code as the background worker and needs no database.
+It reports how often a valid report comes back (and how often on the first try), time per report (median,
+95th percentile, slowest), tokens and cost per report, how much the score changes when the same input is run
+again, and a rough sanity check: strong-fit pairs should score high, weak-fit pairs low. The full table is
+written to `Backend/eval/results/latest.md`. Try `npm run eval:mock` first to see the output without an API key
+(it uses a fake AI, and its numbers mean nothing).
+
+**Results** (fill in after your own run; commit `latest.md`):
+
+| Measure | Result (60 runs: 20 pairs × 3)|
+|---|---|
+| Valid report after retries / on the first try | 100% / 93.3% |
+| Time per report: median / 95th percentile | 	4.3 s / 10.0 s |
+| Cost per report | about $0.0045 |
+| Score change on repeat runs (std. deviation) | 0.7 points on average, 5.8 worst |
+| Sanity Check | 3 of 3 strong fits ≥ 65, 9 of 9 weak fits ≤ 40 |
 
 ## API
 

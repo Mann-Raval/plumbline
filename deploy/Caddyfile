@@ -1,0 +1,38 @@
+# Caddy is the only thing exposed to the internet. It gets and renews a free HTTPS certificate
+# by itself, then sends /api and /health to the API and everything else to the website container.
+#
+# SITE_ADDRESS must be a domain name that points at this server, for example
+#   interview.example.com      or      203-0-113-10.sslip.io   (a free name that maps to an IP)
+{$SITE_ADDRESS} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		# Report-Only: the browser logs anything this policy WOULD block (see the console) but
+		# blocks nothing. After you have browsed the whole site without warnings, rename it to
+		# Content-Security-Policy to enforce it.
+		Content-Security-Policy-Report-Only "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		-Server
+	}
+
+	handle /api/* {
+		# The API itself refuses resumes over 3 MB with a friendly message. This limit is only a safety
+		# net: a much bigger upload is cut off here before it is read by the API.
+		request_body {
+			max_size 6MB
+		}
+		reverse_proxy {$API_UPSTREAM:api:3000}
+	}
+
+	handle /health {
+		reverse_proxy {$API_UPSTREAM:api:3000}
+	}
+
+	handle {
+		reverse_proxy {$WEB_UPSTREAM:web:80}
+	}
+}

@@ -1,0 +1,3 @@
+# raw run data and fake-AI output are not kept in git; latest.md is
+*.json
+*mock*
