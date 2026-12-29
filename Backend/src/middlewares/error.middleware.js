@@ -25,6 +25,10 @@ function errorHandler(err, req, res, next) {
         return res.status(413).json({ message: "The request is too large.", code: "TOO_LARGE" })
     }
 
+    if (Number.isInteger(err.status) && err.status >= 400 && err.status < 500) {
+        return res.status(err.status).json({ message: err.status === 404 ? "Not found." : "The request could not be processed.", code: `HTTP_${err.status}` })
+    }
+
     ;(req.log || console).error({ err }, "unhandled error")
     res.status(500).json({ message: "Something went wrong. Please try again.", code: "INTERNAL" })
 }

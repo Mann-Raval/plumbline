@@ -1,7 +1,7 @@
 const fs = require("fs")
 const path = require("path")
 const YAML = require("yaml")
-const { loadEnv } = require("../../src/config/env")
+const { loadEnv, knownEnvKeys } = require("../../src/config/env")
 
 const root = path.join(__dirname, "..", "..", "..")
 const read = (...p) => fs.readFileSync(path.join(root, ...p), "utf8")
@@ -140,5 +140,79 @@ describe("Caddyfile", () => {
     test("the upstream names match the compose service names", () => {
         for (const name of ["api", "web"]) expect(compose.services[name]).toBeDefined()
         expect(compose.services.api.healthcheck ?? "from-dockerfile").toBeTruthy()
+    })
+})
+
+describe("free hosting on Render (render.yaml + Dockerfile)", () => {
+    const render = YAML.parse(read("render.yaml"))
+    const svc = render.services[0]
+    const dockerfile = read("Dockerfile")
+
+    test("is one free Docker web service with a health check", () => {
+        expect(render.services).toHaveLength(1)
+        expect(svc).toMatchObject({ type: "web", runtime: "docker", plan: "free", healthCheckPath: "/health", dockerfilePath: "./Dockerfile" })
+        expect(fs.existsSync(path.join(root, "Dockerfile"))).toBe(true)
+    })
+
+    test("every setting it sets is one the app knows (no typos)", () => {
+        for (const { key } of svc.envVars) expect(["NODE_ENV", ...knownEnvKeys]).toContain(key)
+    })
+
+    test("secrets are never written in the file", () => {
+        const byKey = Object.fromEntries(svc.envVars.map((v) => [v.key, v]))
+        for (const key of ["MONGO_URI", "GOOGLE_GENAI_API_KEY"]) {
+            expect(byKey[key].sync).toBe(false)
+            expect(byKey[key].value).toBeUndefined()
+        }
+        expect(byKey.JWT_SECRET.generateValue).toBe(true)
+        expect(byKey.JWT_SECRET.value).toBeUndefined()
+    })
+
+    test("the Dockerfile serves the website from the API and leaves Chrome out by default", () => {
+        expect(dockerfile).toMatch(/SERVE_FRONTEND=true/)
+        expect(dockerfile).toMatch(/ARG INSTALL_CHROMIUM=false/)
+        expect(dockerfile).toMatch(/PDF_ENABLED=\$INSTALL_CHROMIUM/)
+        expect(dockerfile).toMatch(/COPY --from=web \/web\/dist \/app\/frontend-dist/)
+    })
+
+    test("what Render would give the app passes its production checks", () => {
+        const env = {}
+        for (const v of svc.envVars) {
+            if (v.value !== undefined) env[v.key] = v.value
+            else if (v.generateValue) env[v.key] = Buffer.alloc(32, 7).toString("base64") // 44 characters, like Render's
+            else env[v.key] = "provided-in-the-dashboard"
+        }
+        // set by the Dockerfile and by Render itself
+        env.SERVE_FRONTEND = "true"
+        env.PDF_ENABLED = "false"
+        env.RENDER_EXTERNAL_URL = "https://interview-prep-ai.onrender.com"
+
+        const parsed = loadEnv(env)
+
+        expect(parsed.CLIENT_ORIGIN).toBe("https://interview-prep-ai.onrender.com")
+        expect(parsed.SERVE_FRONTEND).toBe("true")
+        expect(parsed.REDIS_URL).toBeUndefined() // the in-process queue is used: no Redis on the free plan
+        expect(parsed.DAILY_REPORT_LIMIT).toBe(5)
+    })
+
+    test("an explicit CLIENT_ORIGIN wins over Render's address", () => {
+        const base = { NODE_ENV: "development", MONGO_URI: "mongodb://x", JWT_SECRET: "a".repeat(20), GOOGLE_GENAI_API_KEY: "k" }
+        expect(loadEnv({ ...base, RENDER_EXTERNAL_URL: "https://a.onrender.com" }).CLIENT_ORIGIN).toBe("https://a.onrender.com")
+        expect(loadEnv({ ...base, RENDER_EXTERNAL_URL: "https://a.onrender.com", CLIENT_ORIGIN: "https://mine.com" }).CLIENT_ORIGIN).toBe("https://mine.com")
+    })
+})
+
+describe("website HTML and strict security policies", () => {
+    test("index.html has no inline script (a strict policy would block it)", () => {
+        const html = read("frontend", "index.html")
+        expect(html).not.toMatch(/<script(?![^>]*\bsrc=)[^>]*>/)
+        expect(html).toContain('src="/theme-init.js"')
+        expect(fs.existsSync(path.join(root, "frontend", "public", "theme-init.js"))).toBe(true)
+    })
+
+    test("the theme file still sets a theme on every path", () => {
+        const js = read("frontend", "public", "theme-init.js")
+        expect(js).toMatch(/interview-prep-theme/)
+        expect((js.match(/setAttribute\('data-theme'/g) || []).length).toBeGreaterThanOrEqual(3)
     })
 })

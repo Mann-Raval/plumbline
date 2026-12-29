@@ -1,0 +1,25 @@
+# Free hosting on Render: ONE web service (API + website). Steps: docs/FREE-DEPLOY.md
+# Render > New > Blueprint > pick this repo. It asks for the two values marked "sync: false".
+services:
+  - type: web
+    name: interview-prep-ai
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_URI            # from MongoDB Atlas (free cluster)
+        sync: false
+      - key: GOOGLE_GENAI_API_KEY # from Google AI Studio
+        sync: false
+      - key: JWT_SECRET           # Render makes a strong random value for you
+        generateValue: true
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: DAILY_REPORT_LIMIT   # per user per day: keep small on a free demo
+        value: "5"
+      - key: GLOBAL_DAILY_REPORT_LIMIT
+        value: "100"

@@ -18,6 +18,14 @@ const baseSchema = z.object({
     AI_PRICE_OUTPUT_PER_M: z.preprocess((v) => (v === "" ? undefined : v), z.coerce.number().nonnegative().optional()),
     AI_RETRY_BASE_MS: z.coerce.number().int().min(1).default(1500),
 
+    // Free-hosting mode: the API also serves the built website, so one service is enough.
+    SERVE_FRONTEND: z.enum(["true", "false"]).default("false"),
+    FRONTEND_DIST: z.string().optional(),
+    // Set to false where there is no Chrome (for example a 512 MB free server): the PDF resume button then explains it.
+    PDF_ENABLED: z.enum(["true", "false"]).default("true"),
+    // How many proxies sit in front of the API (Caddy / nginx / a platform's load balancer).
+    TRUST_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(1),
+
     // Redis is optional: without it the app uses an in-process queue and in-memory rate limits.
     REDIS_URL: z.string().optional(),
     WORKER_IN_PROCESS: z.enum(["true", "false"]).default("true"),
@@ -52,7 +60,10 @@ const schema = baseSchema.superRefine((env, ctx) => {
 })
 
 function loadEnv(source = process.env) {
-    const result = schema.safeParse(source)
+    const input = { ...source }
+    // Render tells every service its own public address; use it when CLIENT_ORIGIN was not set
+    if (!input.CLIENT_ORIGIN && input.RENDER_EXTERNAL_URL) input.CLIENT_ORIGIN = input.RENDER_EXTERNAL_URL
+    const result = schema.safeParse(input)
     if (!result.success) {
         const lines = result.error.issues.map((i) => `  - ${i.path.join(".") || "env"}: ${i.message}`)
         throw new Error(`Invalid environment configuration:\n${lines.join("\n")}`)
@@ -71,4 +82,6 @@ function resetEnvCache() {
     cached = null
 }
 
-module.exports = { loadEnv, getEnv, resetEnvCache }
+const knownEnvKeys = Object.keys(baseSchema.shape)
+
+module.exports = { loadEnv, getEnv, resetEnvCache, knownEnvKeys }

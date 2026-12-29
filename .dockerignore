@@ -1,0 +1,8 @@
+.git
+**/node_modules
+frontend/dist
+frontend/test-results
+Backend/tests
+Backend/eval/results
+backups
+.env

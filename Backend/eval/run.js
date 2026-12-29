@@ -16,10 +16,11 @@ const fs = require("fs")
 const path = require("path")
 
 // the evaluation does not use the database or logins, but the shared config expects these
-process.env.NODE_ENV ||= "production"
+// This script never serves traffic, so it always runs in "test" mode: quiet logs, and none of the
+// production-only safety checks (which would reject these placeholder values).
+process.env.NODE_ENV = "test"
 process.env.MONGO_URI ||= "mongodb://unused"
-process.env.JWT_SECRET ||= "evaluation-only-secret-value"
-process.env.LOG_LEVEL ||= "silent"
+process.env.JWT_SECRET ||= "evaluation-only-secret-0123456789-abcdef"
 
 const { loadPairs } = require("./fixtures")
 const { summarizeRuns, renderMarkdown } = require("./lib/metrics")

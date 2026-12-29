@@ -8,6 +8,7 @@ const { generateReportSchema, MIN_RESUME_CHARS, MAX_RESUME_CHARS } = require("..
 const { looksLikePdf, extractPdfText } = require("../utils/pdf")
 const { computeInputHash } = require("../utils/hash")
 const AppError = require("../utils/AppError")
+const { getEnv } = require("../config/env")
 
 // never send the resume text or the hash to the browser
 const PUBLIC_FIELDS = "-resume -inputHash -__v"
@@ -138,6 +139,9 @@ async function retryReportController(req, res) {
  * @description Generates a tailored resume PDF for a completed report.
  */
 async function generateResumePdfController(req, res) {
+    if (getEnv().PDF_ENABLED === "false") {
+        throw new AppError(501, "Resume PDF download is switched off on this demo server (it needs more memory than the free plan has).", "PDF_DISABLED")
+    }
     const report = await findOwnedReport(req.params.interviewReportId, req.user.id)
     if (report.status !== "completed") {
         throw new AppError(409, "The report is not ready yet.", "NOT_READY")

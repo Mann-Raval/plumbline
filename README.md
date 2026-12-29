@@ -25,6 +25,8 @@ flowchart LR
 2. A worker picks the job up, calls Gemini (with retries), and saves the result as `completed` or `failed`.
 3. The browser polls `GET /api/interview/report/:id` and shows progress until the report is ready.
 
+A guided tour of the code, with experiments you can run, is in [`docs/HOW-IT-WORKS.md`](docs/HOW-IT-WORKS.md).
+
 ## Engineering decisions
 
 | Problem | What I did |
@@ -61,17 +63,21 @@ Set `REDIS_URL` to try the real queue.
 
 ## Deploy
 
-Everything runs on one server behind Caddy (automatic HTTPS), with MongoDB and Redis on a private network and
-nothing but ports 80 and 443 open. Step-by-step guide: [`docs/DEPLOY.md`](docs/DEPLOY.md).
+**Free (no card):** the API serves the website, so one Render service plus a free MongoDB Atlas database is
+enough. Step-by-step: [`docs/FREE-DEPLOY.md`](docs/FREE-DEPLOY.md). The service sleeps when idle and PDF
+download is off, which is fine for a portfolio demo.
+
+**Production on one server:** Caddy with automatic HTTPS in front of the API, a worker, MongoDB and Redis, with
+only ports 80 and 443 open; nightly backups, log rotation, health checks. Guide:
+[`docs/DEPLOY.md`](docs/DEPLOY.md).
 
 ```bash
 cp .env.production.example .env     # fill in the secrets
 docker compose -f docker-compose.prod.yml up -d --build
 ```
 
-Included: nightly backup and restore scripts, a one-command update, log rotation, health checks, and a
-startup check that refuses unsafe production settings (short secrets, plain-http origins). A global daily cap
-(`GLOBAL_DAILY_REPORT_LIMIT`) limits what anyone can spend, however many accounts they create.
+Both include a startup check that refuses unsafe production settings (short secrets, plain-http origins) and a
+global daily cap (`GLOBAL_DAILY_REPORT_LIMIT`) that limits what anyone can spend, however many accounts they create.
 
 **Live demo:** _add your link here_
 
@@ -79,7 +85,7 @@ startup check that refuses unsafe production settings (short secrets, plain-http
 
 ```bash
 cd Backend
-npm test                                                    # unit + API tests, no database needed (137 tests)
+npm test                                                    # unit + API tests, no database needed (157 tests)
 TEST_REDIS_URL=redis://127.0.0.1:6379/15 npm test           # also runs the real-Redis queue tests
 ```
 

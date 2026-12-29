@@ -1,5 +1,8 @@
 # Deploying Interview Prep AI to a server
 
+> **Looking for the free option?** Use [`FREE-DEPLOY.md`](FREE-DEPLOY.md). This page is the heavier route for
+> your own server (it costs money and takes more time). You do not need it to have a live demo.
+
 This guide puts the whole app on **one Linux server** with automatic HTTPS, so anyone can open a link.
 You do not need to be a Linux expert: every command is here. Plan for 1 to 2 hours the first time.
 
