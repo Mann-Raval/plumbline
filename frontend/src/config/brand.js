@@ -1,3 +1,3 @@
-export const BRAND_NAME = "Interview Prep AI";
-export const BRAND_TAGLINE = "Master your next tech interview with AI-driven insights, skill gap analysis, and realistic mock interviews.";
-export const BRAND_SHORT = "InterviewPrep";
+// The product name lives HERE. To rename the product, change these and follow docs/RENAME.md.
+export const BRAND_NAME = "Plumbline";
+export const BRAND_TAGLINE = "Interview prep built from your resume and the job description.";

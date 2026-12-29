@@ -61,12 +61,12 @@ Go to https://aistudio.google.com/apikey, sign in and create a key. Keep it priv
 ## Step 3: Deploy on Render
 
 1. Sign up at https://render.com with your GitHub account.
-2. **New** > **Blueprint**. Connect your GitHub repository (`interview-prep-ai`) and pick the `main` branch.
-   Render reads `render.yaml` and shows one service, `interview-prep-ai`, on the **Free** plan.
+2. **New** > **Blueprint**. Connect your GitHub repository (`plumbline`) and pick the `main` branch.
+   Render reads `render.yaml` and shows one service, `plumbline`, on the **Free** plan.
 3. It asks for two values: paste your `MONGO_URI` (step 2) and your `GOOGLE_GENAI_API_KEY` (step 1).
    `JWT_SECRET` is created for you.
 4. Click **Apply**. The first build takes about 5 to 10 minutes. Watch the logs.
-5. When it says **Live**, open the address shown (like `https://interview-prep-ai.onrender.com`).
+5. When it says **Live**, open the address shown (like `https://plumbline.onrender.com`).
 
 ## Step 4: Check it works
 

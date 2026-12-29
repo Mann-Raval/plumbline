@@ -15,6 +15,7 @@ const request = require("supertest")
 const jwt = require("jsonwebtoken")
 const mongoose = require("mongoose")
 const createApp = require("../../src/app")
+const { APP_NAME } = require("../../src/config/brand")
 const reportModel = require("../../src/models/interviewReport.model")
 const userModel = require("../../src/models/user.model")
 const ai = require("../../src/services/ai.service")
@@ -192,7 +193,7 @@ describe("duplicate inputs and quotas", () => {
 
         expect(sixth.status).toBe(503)
         expect(sixth.body.code).toBe("GLOBAL_LIMIT")
-        expect(sixth.body.message).toMatch(/daily capacity/)
+        expect(sixth.body.message).toBe(`${APP_NAME} has reached its daily capacity. Please try again tomorrow.`)
     })
 
     test("a burst of requests hits the per-minute limiter", async () => {

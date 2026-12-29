@@ -4,6 +4,7 @@ import { useAuth } from '../hooks/useAuth'
 import { Moon, Sun, X, Menu } from 'lucide-react'
 import { Button } from './ui/Button'
 import { Logo } from './Logo'
+import { BRAND_NAME } from '../config/brand'
 import { cn } from '../lib/utils'
 
 const APP_LINKS = [
@@ -90,7 +91,7 @@ export function Header() {
           style={{ background: 'linear-gradient(to bottom, var(--bg-base) 25%, transparent)' }}
         />
         <div className="mx-auto flex h-12 max-w-6xl items-center justify-between px-6">
-          <Link to="/" className="pointer-events-auto" aria-label="Interview Prep AI, home">
+          <Link to="/" className="pointer-events-auto" aria-label={`${BRAND_NAME}, home`}>
             <Logo />
           </Link>
 

@@ -1,4 +1,6 @@
-# Interview Prep AI
+# Plumbline
+
+*A plumb line is a weighted string that shows whether something hangs true. Plumbline shows how your resume lines up with the job.*
 
 Upload your resume and a job description. Get a match score, technical and behavioral questions with
 guidance, your skill gaps, a day-by-day study plan, and a resume tailored to that job.

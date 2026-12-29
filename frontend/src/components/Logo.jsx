@@ -1,4 +1,5 @@
 import React, { useId } from 'react'
+import { BRAND_NAME } from '../config/brand'
 
 /* The mark: a resume hanging from a thread. Same drawing as public/favicon.svg. */
 export function LogoMark({ size = 32, className = '' }) {
@@ -32,7 +33,7 @@ export function Logo({ size = 32, className = '' }) {
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       <LogoMark size={size} />
       <span className="font-display text-lg font-semibold tracking-tight text-[var(--text-primary)]">
-        Interview Prep AI
+        {BRAND_NAME}
       </span>
     </span>
   )

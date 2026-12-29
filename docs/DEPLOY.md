@@ -1,4 +1,4 @@
-# Deploying Interview Prep AI to a server
+# Deploying Plumbline to a server
 
 > **Looking for the free option?** Use [`FREE-DEPLOY.md`](FREE-DEPLOY.md). This page is the heavier route for
 > your own server (it costs money and takes more time). You do not need it to have a live demo.
@@ -55,7 +55,7 @@ Check it works from your laptop: `ping interview.example.com` should show your s
 Log in: `ssh root@203.0.113.10` (some providers use `ubuntu@` instead of `root@`). Then:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/Mann-Raval/interview-prep-ai/main/deploy/bootstrap-ubuntu.sh | sudo bash
+curl -fsSL https://raw.githubusercontent.com/Mann-Raval/plumbline/main/deploy/bootstrap-ubuntu.sh | sudo bash
 ```
 
 This installs Docker, turns on a firewall that only allows SSH, 80 and 443, adds automatic security updates and
@@ -65,8 +65,8 @@ if you like; it is short.
 ## Step 4: Download the project
 
 ```bash
-git clone https://github.com/Mann-Raval/interview-prep-ai.git
-cd interview-prep-ai
+git clone https://github.com/Mann-Raval/plumbline.git
+cd plumbline
 ```
 
 ## Step 5: Write the settings file
@@ -144,11 +144,11 @@ Your users' reports live in MongoDB. Back it up:
 Run it every night: `crontab -e`, add the line (use your real path):
 
 ```
-0 3 * * * /root/interview-prep-ai/deploy/backup.sh >> /root/backup.log 2>&1
+0 3 * * * /root/plumbline/deploy/backup.sh >> /root/backup.log 2>&1
 ```
 
 **A backup on the same server is not a real backup**: if the server is lost, so are the backups. Copy the
-`backups` folder elsewhere regularly, for example from your own laptop: `scp -r root@IP:interview-prep-ai/backups .`
+`backups` folder elsewhere regularly, for example from your own laptop: `scp -r root@IP:plumbline/backups .`
 Test a restore at least once: `./deploy/restore.sh backups/mongo-....archive.gz` (it asks you to type `yes`,
 because it replaces the current data).
 

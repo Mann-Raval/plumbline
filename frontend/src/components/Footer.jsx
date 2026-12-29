@@ -2,6 +2,7 @@ import React from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
 import { Logo } from './Logo'
+import { BRAND_NAME, BRAND_TAGLINE } from '../config/brand'
 
 export function Footer() {
   const { isAuthenticated, logout } = useAuth()
@@ -20,11 +21,11 @@ export function Footer() {
     <footer className="border-t border-[var(--hairline)] py-12 mt-auto text-[var(--text-secondary)]">
       <div className="max-w-6xl mx-auto px-6 grid grid-cols-1 md:grid-cols-4 gap-8 pb-12 border-b border-[var(--hairline)]">
         <div className="md:col-span-2 space-y-3">
-          <Link to="/" aria-label="Interview Prep AI, home" className="inline-block">
+          <Link to="/" aria-label={`${BRAND_NAME}, home`} className="inline-block">
             <Logo size={28} />
           </Link>
           <p className="text-sm text-[var(--text-secondary)] max-w-sm leading-relaxed">
-            Interview prep built from your resume and the job description.
+            {BRAND_TAGLINE}
           </p>
         </div>
 
@@ -97,7 +98,7 @@ export function Footer() {
       </div>
 
       <div className="max-w-6xl mx-auto px-6 pt-8 flex flex-col sm:flex-row justify-between items-center text-xs text-[var(--text-muted)] gap-4">
-        <p>© {new Date().getFullYear()} Interview Prep AI. All rights reserved.</p>
+        <p>© {new Date().getFullYear()} {BRAND_NAME}. All rights reserved.</p>
       </div>
     </footer>
   )

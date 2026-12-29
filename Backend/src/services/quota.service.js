@@ -1,6 +1,7 @@
 const interviewReportModel = require("../models/interviewReport.model")
 const { getEnv } = require("../config/env")
 const AppError = require("../utils/AppError")
+const { APP_NAME } = require("../config/brand")
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -32,7 +33,7 @@ async function assertWithinGlobalQuota() {
     const since = new Date(Date.now() - DAY_MS)
     const used = await interviewReportModel.countDocuments({ createdAt: { $gte: since }, status: { $ne: "failed" } })
     if (used >= limit) {
-        throw new AppError(503, "Interview Prep AI has reached its daily capacity. Please try again tomorrow.", "GLOBAL_LIMIT")
+        throw new AppError(503, `${APP_NAME} has reached its daily capacity. Please try again tomorrow.`, "GLOBAL_LIMIT")
     }
 }
 

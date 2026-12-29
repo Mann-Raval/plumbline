@@ -185,11 +185,11 @@ describe("free hosting on Render (render.yaml + Dockerfile)", () => {
         // set by the Dockerfile and by Render itself
         env.SERVE_FRONTEND = "true"
         env.PDF_ENABLED = "false"
-        env.RENDER_EXTERNAL_URL = "https://interview-prep-ai.onrender.com"
+        env.RENDER_EXTERNAL_URL = "https://plumbline.onrender.com"
 
         const parsed = loadEnv(env)
 
-        expect(parsed.CLIENT_ORIGIN).toBe("https://interview-prep-ai.onrender.com")
+        expect(parsed.CLIENT_ORIGIN).toBe("https://plumbline.onrender.com")
         expect(parsed.SERVE_FRONTEND).toBe("true")
         expect(parsed.REDIS_URL).toBeUndefined() // the in-process queue is used: no Redis on the free plan
         expect(parsed.DAILY_REPORT_LIMIT).toBe(5)

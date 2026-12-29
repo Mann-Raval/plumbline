@@ -2,7 +2,7 @@
 # Render > New > Blueprint > pick this repo. It asks for the two values marked "sync: false".
 services:
   - type: web
-    name: interview-prep-ai
+    name: plumbline
     runtime: docker
     plan: free
     dockerfilePath: ./Dockerfile

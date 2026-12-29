@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { ErrorBoundary } from '../components/ErrorBoundary'
 import { Button } from '../components/ui/Button'
 import { useAuth } from '../hooks/useAuth'
+import { BRAND_NAME } from '../config/brand'
 
 const HangingResume = React.lazy(() => import('../components/ui/HangingResume').then(m => ({ default: m.HangingResume })))
 
@@ -11,7 +12,7 @@ function StaticSheetFallback() {
     <div className="w-full h-[420px] card flex items-center justify-center p-6 text-center">
       <div className="text-[var(--text-primary)]">
         <h3 className="font-display font-semibold text-lg mb-2">Resume</h3>
-        <p className="text-sm">Interview Prep AI</p>
+        <p className="text-sm">{BRAND_NAME}</p>
       </div>
     </div>
   )
